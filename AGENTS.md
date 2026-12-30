@@ -1,26 +1,27 @@
-# ShopLedger project guide
+# Repository Guidelines
 
-## Layout
+## Project Structure & Module Organization
 
-- `server.js` mounts Express routers, serves `public/`, and renders printable invoices.
-- `config.js` contains shop details, GST slabs, coupon rules and defaults.
-- `routes/` contains products, orders, customers and reports endpoints.
-- `lib/` contains pricing, tax, coupons, inventory, orders, ledger, invoice, reports, dates and storage logic.
-- `public/` contains the HTML, CSS and browser JavaScript.
-- `data/db.json` is the file-backed data store. `lib/store.js` reads and writes it.
-- `docs/architecture.svg` shows the module layout and order flow.
+ShopLedger is a Node.js and Express point-of-sale application. `server.js` serves the browser UI and mounts the API routers. `config.js` holds shop settings, GST slabs and coupon rules. Keep HTTP handlers in `routes/` and reusable business logic in `lib/`. Browser assets live in `public/`, including `public/js/app.js` and `public/css/style.css`. Tests live in `test/` and the architecture diagram is in `docs/architecture.svg`.
 
-## Working on billing
+`data/db.json` is the local file-backed store. Use synthetic data in tests and avoid committing customer records or private configuration values.
 
-- Follow `routes/orders.js` through `lib/pricing.js`, `lib/tax.js`, `lib/coupons.js`, `lib/ledger.js`, `lib/inventory.js` and `lib/orders.js`.
-- Checkout and printable invoices currently calculate figures independently. Check both paths and the GST reconciliation report when changing billing behavior.
-- Checkout applies discounts before line-level GST. The invoice currently recomputes GST and discounts using different rules.
-- Order placement changes stock and may update a Khata balance before saving the order. Review cancellation behavior alongside changes to these fields.
-- Treat `data/db.json` as persistent shop data. Avoid changing it during routine code edits.
+## Build, Test, and Development Commands
 
-## Commands and verification
+- `npm install` installs the dependencies listed in `package.json`.
+- `npm start` runs `server.js` locally. The default port is 3000 unless `PORT` is set. Use disposable data when exercising write endpoints.
+- `node --test` runs the Node.js test runner. The current `npm test` script is a placeholder that exits with an error.
 
-- `package.json` defines `npm start` for running the server. Run it only when permitted and with appropriate data.
-- The test script is a placeholder that exits with an error. No automated test suite is defined there.
-- For billing changes, compare stored totals with `invoice.computeInvoiceFigures()` using mixed GST slabs, capped coupons and rounding-sensitive quantities.
-- Respect any read-only or execution restrictions in the current task.
+There is no separate build step.
+
+## Coding Style & Naming Conventions
+
+Use two-space indentation, semicolons and single-quoted strings in JavaScript. Server modules use CommonJS `require()` and `exports`. Name functions and variables in camelCase and keep module filenames lowercase. Place calculations in `lib/` so checkout, invoices and reports can share them. No formatter or linter is configured.
+
+## Testing Guidelines
+
+Use `node:test` and `node:assert/strict` in `test/*.test.js`. Give tests descriptive names and construct inputs in memory. For billing changes, cover mixed GST slabs, coupon caps and rounding. Compare invoice figures with `pricing.computeTotals()` and run `node --test`.
+
+## Commit & Pull Request Guidelines
+
+The initial commit uses a short descriptive message. Continue with concise, imperative summaries. In pull requests, describe the behavior changed, list the tests run and link the relevant issue when available. Include screenshots for visible UI changes and call out any changes to stored data.
